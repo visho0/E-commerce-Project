@@ -1,11 +1,6 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { CartProvider } from "@/context/cart-context";
-import { TopAnnouncementBar } from "@/components/layout/top-announcement-bar";
-import { Navbar } from "@/components/layout/navbar";
-import { Footer } from "@/components/layout/footer";
-import { CartDrawer } from "@/components/layout/cart-drawer";
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta",
@@ -31,13 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${plusJakarta.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-white text-slate-900">
-        <CartProvider>
-          <TopAnnouncementBar />
-          <Navbar />
-          {children}
-          <Footer />
-          <CartDrawer />
-        </CartProvider>
+        {children}
       </body>
     </html>
   );

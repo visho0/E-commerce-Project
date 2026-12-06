@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronDown, Zap } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, ShieldCheck, Zap } from "lucide-react";
 
 export function TopAnnouncementBar() {
   const scrollToSection = (id: string) => {
@@ -68,6 +69,13 @@ export function TopAnnouncementBar() {
           >
             Guías PC
           </a>
+          <Link
+            href="/admin"
+            className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5 font-semibold text-teal-100 hover:bg-white/20 hover:text-white transition-colors"
+          >
+            <ShieldCheck className="size-3 text-[#2dd4bf]" />
+            <span>Panel Admin</span>
+          </Link>
         </nav>
       </div>
     </div>
