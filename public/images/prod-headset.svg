@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <rect width="600" height="600" fill="#f5f6f7"/>
+  <ellipse cx="300" cy="485" rx="135" ry="20" fill="#000000" fill-opacity="0.11"/>
+  <!-- Outer Headband -->
+  <path d="M148 310 C148 165 215 110 300 110 C385 110 452 165 452 310" stroke="#1b2024" stroke-width="26" stroke-linecap="round" fill="none"/>
+  <!-- Inner Cushion -->
+  <path d="M168 290 C168 178 224 126 300 126 C376 126 432 178 432 290" stroke="#2d353b" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <!-- Metal Yokes -->
+  <rect x="139" y="295" width="18" height="44" rx="6" fill="#4b5563"/>
+  <rect x="443" y="295" width="18" height="44" rx="6" fill="#4b5563"/>
+  <!-- Left Earcup -->
+  <rect x="118" y="318" width="54" height="122" rx="26" fill="url(#cupGrad)"/>
+  <rect x="160" y="324" width="28" height="110" rx="14" fill="#101417"/>
+  <circle cx="143" cy="379" r="22" stroke="#14b8a6" stroke-width="2.5" fill="#1b2126"/>
+  <!-- Right Earcup -->
+  <rect x="428" y="318" width="54" height="122" rx="26" fill="url(#cupGrad)"/>
+  <rect x="412" y="324" width="28" height="110" rx="14" fill="#101417"/>
+  <circle cx="457" cy="379" r="22" stroke="#14b8a6" stroke-width="2.5" fill="#1b2126"/>
+  <!-- Boom Mic -->
+  <path d="M140 418 Q155 465 235 468" stroke="#232a30" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <rect x="232" y="460" width="22" height="15" rx="7.5" fill="#14181b"/>
+  <circle cx="248" cy="467.5" r="2.5" fill="#2dd4bf"/>
+  <defs>
+    <linearGradient id="cupGrad" x1="118" y1="318" x2="172" y2="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2c343a"/>
+      <stop offset="100%" stop-color="#171b1f"/>
+    </linearGradient>
+  </defs>
+</svg>

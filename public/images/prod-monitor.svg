@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <rect width="600" height="600" fill="#f5f6f7"/>
+  <ellipse cx="300" cy="488" rx="150" ry="16" fill="#000000" fill-opacity="0.10"/>
+  <!-- Stand Base -->
+  <path d="M210 478 L390 478 L374 466 L226 466 Z" fill="#1e2428"/>
+  <rect x="226" y="466" width="148" height="4" rx="2" fill="#2f373d"/>
+  <!-- Stand Neck -->
+  <path d="M284 385 L316 385 L322 468 L278 468 Z" fill="url(#standGrad)"/>
+  <!-- Monitor Outer Bezel -->
+  <rect x="78" y="118" width="444" height="274" rx="12" fill="#121619"/>
+  <rect x="81" y="121" width="438" height="268" rx="10" fill="#1c2226"/>
+  <!-- Screen Display -->
+  <rect x="87" y="127" width="426" height="252" rx="6" fill="url(#screenBg)"/>
+  <!-- Abstract Teal Glow Wallpaper -->
+  <ellipse cx="350" cy="240" rx="160" ry="90" fill="#14b8a6" fill-opacity="0.28"/>
+  <ellipse cx="220" cy="280" rx="130" ry="70" fill="#0d9488" fill-opacity="0.32"/>
+  <path d="M87 305 Q220 215 350 265 T513 210 L513 379 L87 379 Z" fill="#062c28" fill-opacity="0.55"/>
+  <path d="M87 325 Q240 250 385 295 T513 245" stroke="#2dd4bf" stroke-width="2" stroke-opacity="0.65" fill="none"/>
+  <!-- Bottom Chin Accent -->
+  <rect x="285" y="383" width="30" height="3" rx="1.5" fill="#14b8a6"/>
+  <defs>
+    <linearGradient id="standGrad" x1="278" y1="385" x2="322" y2="468" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2a3136"/>
+      <stop offset="100%" stop-color="#171b1e"/>
+    </linearGradient>
+    <linearGradient id="screenBg" x1="87" y1="127" x2="513" y2="379" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#041c1a"/>
+      <stop offset="55%" stop-color="#08332e"/>
+      <stop offset="100%" stop-color="#06221f"/>
+    </linearGradient>
+  </defs>
+</svg>

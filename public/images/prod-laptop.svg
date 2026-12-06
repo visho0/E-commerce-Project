@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <rect width="600" height="600" fill="#f5f6f7"/>
+  <ellipse cx="300" cy="462" rx="210" ry="22" fill="#000000" fill-opacity="0.11"/>
+  <!-- Screen Lid -->
+  <path d="M138 148 C138 140 144 134 152 134 L448 134 C456 134 462 140 462 148 L472 346 L128 346 Z" fill="#171c20"/>
+  <!-- Display -->
+  <path d="M148 145 L452 145 L460 335 L140 335 Z" fill="url(#lapScreen)"/>
+  <ellipse cx="350" cy="225" rx="110" ry="65" fill="#14b8a6" fill-opacity="0.28"/>
+  <ellipse cx="235" cy="260" rx="95" ry="50" fill="#0f766e" fill-opacity="0.32"/>
+  <path d="M142 290 Q260 220 370 258 T458 215" stroke="#2dd4bf" stroke-width="2" stroke-opacity="0.7" fill="none"/>
+  <!-- Hinge -->
+  <rect x="190" y="343" width="220" height="7" rx="3" fill="#0e1215"/>
+  <!-- Keyboard Deck -->
+  <path d="M128 348 L472 348 L528 438 C532 444 527 452 518 452 L82 452 C73 452 68 444 72 438 Z" fill="url(#deckGrad)"/>
+  <!-- Keyboard Recess -->
+  <path d="M146 360 L454 360 L476 404 L124 404 Z" fill="#13181c"/>
+  <!-- Subtle Teal Key Glow -->
+  <path d="M150 364 L450 364 L470 400 L130 400 Z" stroke="#14b8a6" stroke-opacity="0.45" stroke-width="1.5" fill="none"/>
+  <!-- Trackpad -->
+  <path d="M244 412 L356 412 L364 440 L236 440 Z" fill="#232a30" stroke="#313b42" stroke-width="1"/>
+  <!-- Front Lip Edge -->
+  <rect x="74" y="447" width="452" height="5" rx="2.5" fill="#121619"/>
+  <defs>
+    <linearGradient id="lapScreen" x1="140" y1="145" x2="460" y2="335" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#041917"/>
+      <stop offset="50%" stop-color="#08332e"/>
+      <stop offset="100%" stop-color="#05211e"/>
+    </linearGradient>
+    <linearGradient id="deckGrad" x1="300" y1="348" x2="300" y2="452" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2c3339"/>
+      <stop offset="100%" stop-color="#1e2428"/>
+    </linearGradient>
+  </defs>
+</svg>

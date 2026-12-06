@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <rect width="600" height="600" fill="#f5f6f7"/>
+  <!-- Soft Studio Shadow -->
+  <ellipse cx="305" cy="465" rx="115" ry="26" fill="#000000" fill-opacity="0.12"/>
+  <!-- Mouse Body -->
+  <g transform="rotate(-14 300 300)">
+    <path d="M210 220 C210 140 248 112 300 112 C352 112 390 140 390 220 L394 345 C396 420 358 468 300 468 C242 468 204 420 206 345 Z" fill="url(#mouseShell)"/>
+    <!-- Subtle Top Contour Highlight -->
+    <path d="M222 215 C222 150 254 124 300 124 C346 124 378 150 378 215 L380 340 C382 406 348 450 300 450 C252 450 218 406 220 340 Z" fill="url(#mouseHighlight)" fill-opacity="0.35"/>
+    <!-- Left / Right Click Split -->
+    <path d="M212 248 Q300 256 388 248" stroke="#0d1113" stroke-width="2.5" fill="none"/>
+    <line x1="300" y1="115" x2="300" y2="250" stroke="#0d1113" stroke-width="2.5"/>
+    <!-- Scroll Wheel Housing & Teal Accent -->
+    <rect x="290" y="152" width="20" height="52" rx="10" fill="#101417"/>
+    <rect x="292" y="156" width="16" height="44" rx="8" fill="#1e262b"/>
+    <rect x="294" y="160" width="12" height="36" rx="6" stroke="#14b8a6" stroke-width="2" fill="#232c32"/>
+    <!-- DPI Button -->
+    <rect x="296" y="216" width="8" height="14" rx="4" fill="#2dd4bf"/>
+    <!-- Side Buttons -->
+    <rect x="203" y="268" width="6" height="34" rx="3" fill="#2c353b"/>
+    <rect x="202" y="308" width="6" height="30" rx="3" fill="#2c353b"/>
+    <!-- Subtle Teal Rear Line -->
+    <path d="M268 424 Q300 434 332 424" stroke="#14b8a6" stroke-width="3" stroke-linecap="round" fill="none"/>
+  </g>
+  <defs>
+    <linearGradient id="mouseShell" x1="210" y1="120" x2="395" y2="465" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2c3338"/>
+      <stop offset="45%" stop-color="#1b2024"/>
+      <stop offset="100%" stop-color="#111518"/>
+    </linearGradient>
+    <linearGradient id="mouseHighlight" x1="240" y1="125" x2="360" y2="350" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+</svg>
