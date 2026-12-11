@@ -1,0 +1,431 @@
+// use prisma-8
+
+// ==========================================
+// Enums
+// ==========================================
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum CreatedSource {
+  SELF_REGISTER
+  ADMIN_CREATED
+}
+
+enum AuthTokenType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+  ADMIN_INVITE
+}
+
+enum PromotionType {
+  FLASH_SALE
+  CAMPAIGN
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CARD
+  TRANSFER
+  PAYPAL
+}
+
+enum PaymentStatus {
+  COMPLETED
+  PENDING
+  FAILED
+  REFUNDED
+}
+
+// ==========================================
+// 2.1. Autenticación, Usuarios y Roles (RBAC)
+// ==========================================
+
+model User {
+  id                 Uuid               @id @onCreate(uuid())
+  name               String
+  email              String             @unique
+  passwordHash       String?            @map("password_hash")
+  status             UserStatus         @default(ACTIVE)
+  createdSource      CreatedSource      @default(SELF_REGISTER) @map("created_source")
+  mustChangePassword Boolean            @default(false) @map("must_change_password")
+  emailVerifiedAt    DateTime?          @map("email_verified_at")
+  avatarBg           String?            @map("avatar_bg")
+  location           String?
+  lastActiveAt       DateTime?          @map("last_active_at")
+  createdAt          DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt          temporal.UpdatedAt @map("updated_at")
+
+  userRoles     UserRole[]  @relation("UserRoles")
+  assignedRoles UserRole[]  @relation("AssignedBy")
+  sessions      Session[]
+  authTokens    AuthToken[]
+  addresses     Address[]
+  carts         Cart[]
+  orders        Order[]
+  reviews       Review[]
+
+  @@map("users")
+}
+
+model Role {
+  id          Uuid     @id @onCreate(uuid())
+  slug        String   @unique
+  name        String
+  description String?
+  isSystem    Boolean  @default(false) @map("is_system")
+  createdAt   DateTime @default(now()) @onCreate(now()) @map("created_at")
+
+  rolePermissions RolePermission[]
+  userRoles       UserRole[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          Uuid    @id @onCreate(uuid())
+  code        String  @unique
+  module      String
+  description String?
+
+  rolePermissions RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       Uuid @map("role_id")
+  permissionId Uuid @map("permission_id")
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  userId       Uuid     @map("user_id")
+  roleId       Uuid     @map("role_id")
+  isPrimary    Boolean  @default(false) @map("is_primary")
+  assignedById Uuid?    @map("assigned_by")
+  assignedAt   DateTime @default(now()) @onCreate(now()) @map("assigned_at")
+
+  user       User  @relation("UserRoles", fields: [userId], references: [id], onDelete: Cascade)
+  role       Role  @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  assignedBy User? @relation("AssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model Session {
+  id        Uuid      @id @onCreate(uuid())
+  userId    Uuid      @map("user_id")
+  tokenHash String    @unique @map("token_hash")
+  ipAddress String?   @map("ip_address")
+  userAgent String?   @map("user_agent")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @onCreate(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model AuthToken {
+  id        Uuid          @id @onCreate(uuid())
+  userId    Uuid          @map("user_id")
+  type      AuthTokenType
+  tokenHash String        @unique @map("token_hash")
+  expiresAt DateTime      @map("expires_at")
+  usedAt    DateTime?     @map("used_at")
+  createdAt DateTime      @default(now()) @onCreate(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("auth_tokens")
+}
+
+model Address {
+  id            Uuid     @id @onCreate(uuid())
+  userId        Uuid     @map("user_id")
+  label         String?
+  recipientName String   @map("recipient_name")
+  phone         String?
+  streetLine    String   @map("street_line")
+  city          String
+  regionState   String   @map("region_state")
+  postalCode    String   @map("postal_code")
+  countryCode   String   @map("country_code")
+  isDefault     Boolean  @default(false) @map("is_default")
+  createdAt     DateTime @default(now()) @onCreate(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("addresses")
+}
+
+// ==========================================
+// 2.2. Catálogo e Inventario Simple
+// ==========================================
+
+model Category {
+  id           Uuid    @id @onCreate(uuid())
+  parentId     Uuid?   @map("parent_id")
+  slug         String  @unique
+  name         String
+  description  String?
+  displayOrder Int     @default(0) @map("display_order")
+  isActive     Boolean @default(true) @map("is_active")
+
+  parent     Category?   @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children   Category[]  @relation("CategoryHierarchy")
+  products   Product[]
+  heroSlides HeroSlide[]
+
+  @@map("categories")
+}
+
+model Brand {
+  id       Uuid    @id @onCreate(uuid())
+  slug     String  @unique
+  name     String
+  logoUrl  String? @map("logo_url")
+  isActive Boolean @default(true) @map("is_active")
+
+  products Product[]
+
+  @@map("brands")
+}
+
+model Product {
+  id                Uuid               @id @onCreate(uuid())
+  sku               String             @unique
+  slug              String             @unique
+  name              String
+  brandId           Uuid               @map("brand_id")
+  categoryId        Uuid               @map("category_id")
+  shortDesc         String?            @map("short_desc")
+  price             NumericString(12, 2)
+  originalPrice     NumericString(12, 2)? @map("original_price")
+  stock             Int                @default(0)
+  lowStockThreshold Int                @default(12) @map("low_stock_threshold")
+  badge             String?
+  isActive          Boolean            @default(true) @map("is_active")
+  createdAt         DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt         temporal.UpdatedAt @map("updated_at")
+
+  brand          Brand           @relation(fields: [brandId], references: [id])
+  category       Category        @relation(fields: [categoryId], references: [id])
+  images         ProductImage[]
+  specs          ProductSpec[]
+  promotionItems PromotionItem[]
+  cartItems      CartItem[]
+  orderItems     OrderItem[]
+  reviews        Review[]
+
+  @@index([categoryId, isActive])
+  @@index([brandId])
+  @@map("products")
+}
+
+model ProductImage {
+  id        Uuid    @id @onCreate(uuid())
+  productId Uuid    @map("product_id")
+  url       String
+  altText   String? @map("alt_text")
+  isPrimary Boolean @default(false) @map("is_primary")
+  sortOrder Int     @default(0) @map("sort_order")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_images")
+}
+
+model ProductSpec {
+  id        Uuid   @id @onCreate(uuid())
+  productId Uuid   @map("product_id")
+  label     String
+  value     String
+  sortOrder Int    @default(0) @map("sort_order")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_specs")
+}
+
+// ==========================================
+// 2.3. Promociones y Carrusel Storefront
+// ==========================================
+
+model Promotion {
+  id       Uuid          @id @onCreate(uuid())
+  name     String
+  type     PromotionType
+  startsAt DateTime      @map("starts_at")
+  endsAt   DateTime      @map("ends_at")
+  isActive Boolean       @default(true) @map("is_active")
+
+  items PromotionItem[]
+
+  @@map("promotions")
+}
+
+model PromotionItem {
+  id              Uuid    @id @onCreate(uuid())
+  promotionId     Uuid    @map("promotion_id")
+  productId       Uuid    @map("product_id")
+  promoPrice      NumericString(12, 2) @map("promo_price")
+  discountPercent Int     @map("discount_percent")
+
+  promotion Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([promotionId, productId])
+  @@map("promotion_items")
+}
+
+model HeroSlide {
+  id               Uuid    @id @onCreate(uuid())
+  badge            String?
+  title            String
+  subtitle         String?
+  priceLabel       String? @map("price_label")
+  priceHighlight   String? @map("price_highlight")
+  priceSuffix      String? @map("price_suffix")
+  ctaLabel         String? @map("cta_label")
+  targetCategoryId Uuid?   @map("target_category_id")
+  imageUrl         String  @map("image_url")
+  sortOrder        Int     @default(0) @map("sort_order")
+  isActive         Boolean @default(true) @map("is_active")
+
+  targetCategory Category? @relation(fields: [targetCategoryId], references: [id], onDelete: SetNull)
+
+  @@map("hero_slides")
+}
+
+// ==========================================
+// 2.4. Carrito, Pedidos Básicos y Pagos
+// ==========================================
+
+model Cart {
+  id           Uuid               @id @onCreate(uuid())
+  userId       Uuid?              @map("user_id")
+  sessionToken String?            @unique @map("session_token")
+  updatedAt    temporal.UpdatedAt @map("updated_at")
+
+  user  User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id        Uuid @id @onCreate(uuid())
+  cartId    Uuid @map("cart_id")
+  productId Uuid @map("product_id")
+  quantity  Int
+
+  cart    Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId])
+  @@map("cart_items")
+}
+
+model Order {
+  id                      Uuid               @id @onCreate(uuid())
+  orderNumber             String             @unique @map("order_number")
+  userId                  Uuid               @map("user_id")
+  status                  OrderStatus        @default(PENDING)
+  subtotal                NumericString(12, 2)
+  shippingCost            NumericString(12, 2) @map("shipping_cost")
+  totalAmount             NumericString(12, 2) @map("total_amount")
+  shippingAddressSnapshot Json               @map("shipping_address_snapshot")
+  trackingCode            String?            @map("tracking_code")
+  notes                   String?
+  createdAt               DateTime           @default(now()) @onCreate(now()) @map("created_at")
+  updatedAt               temporal.UpdatedAt @map("updated_at")
+
+  user     User        @relation(fields: [userId], references: [id])
+  items    OrderItem[]
+  payments Payment[]
+
+  @@index([userId, createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id                  Uuid    @id @onCreate(uuid())
+  orderId             Uuid    @map("order_id")
+  productId           Uuid    @map("product_id")
+  productNameSnapshot String  @map("product_name_snapshot")
+  unitPrice           NumericString(12, 2) @map("unit_price")
+  quantity            Int
+  lineTotal           NumericString(12, 2) @map("line_total")
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@map("order_items")
+}
+
+model Payment {
+  id              Uuid          @id @onCreate(uuid())
+  transactionCode String        @unique @map("transaction_code")
+  orderId         Uuid          @map("order_id")
+  method          PaymentMethod
+  methodDetail    String?       @map("method_detail")
+  amount          NumericString(12, 2)
+  fee             NumericString(12, 2)
+  status          PaymentStatus @default(PENDING)
+  paidAt          DateTime?     @map("paid_at")
+  createdAt       DateTime      @default(now()) @onCreate(now()) @map("created_at")
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, status])
+  @@map("payments")
+}
+
+// ==========================================
+// 2.5. Reseñas y Suscripciones
+// ==========================================
+
+model Review {
+  id                 Uuid     @id @onCreate(uuid())
+  productId          Uuid     @map("product_id")
+  userId             Uuid     @map("user_id")
+  rating             Int2
+  comment            String?
+  isVerifiedPurchase Boolean  @default(false) @map("is_verified_purchase")
+  createdAt          DateTime @default(now()) @onCreate(now()) @map("created_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, userId])
+  @@map("reviews")
+}
+
+model NewsletterSubscription {
+  id           Uuid     @id @onCreate(uuid())
+  email        String   @unique
+  isActive     Boolean  @default(true) @map("is_active")
+  subscribedAt DateTime @default(now()) @onCreate(now()) @map("subscribed_at")
+
+  @@map("newsletter_subscriptions")
+}
