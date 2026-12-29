@@ -9,7 +9,7 @@ Guía paso a paso para levantar la aplicación **TechVive** (`techvive-app`) en 
 Asegúrate de tener instalado:
 
 - **Node.js** (v20 o superior recomendado) y **npm**.
-- **Docker** y **Docker Compose** (para levantar PostgreSQL fácilmente), o una instancia local de **PostgreSQL >= 15**.
+- **Sin Docker:** el proyecto incluye `@prisma/dev` (`npm run db:start`), un servidor local persistente de PostgreSQL 17.5 basado en PGlite que funciona directamente en Node.js. También puedes conectar cualquier instancia externa de **PostgreSQL >= 15** (local, Neon o Supabase) configurando `DATABASE_URL` en `.env`.
 
 ---
 
@@ -35,33 +35,27 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Edita `.env` y ajusta `DATABASE_URL`. Si vas a usar el contenedor definido en `docker-compose.yml` con sus valores por defecto, la cadena de conexión es:
+Edita `.env` y ajusta `DATABASE_URL`. Si vas a usar el servidor local sin Docker (`npm run db:start`), la cadena por defecto es:
 
 ```env
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/techvive"
+DATABASE_URL="postgresql://postgres:postgres@localhost:51214/template1?sslmode=disable"
 ```
 
 ---
 
-## 4. Levantar la base de datos (PostgreSQL)
+## 4. Levantar la base de datos (PostgreSQL sin Docker)
 
-Inicia el contenedor de PostgreSQL en segundo plano:
-
-```bash
-docker compose up -d
-```
-
-Puedes verificar que esté saludable con:
+Inicia el servidor local de PostgreSQL en una terminal dedicada:
 
 ```bash
-docker compose ps
+npm run db:start
 ```
 
-*(Si ya tienes un PostgreSQL local >= 15 corriendo, puedes omitir este paso y usar tu propia `DATABASE_URL` en `.env`.)*
+*(Si ya tienes un PostgreSQL local >= 15 o en la nube corriendo, puedes omitir este paso y usar tu propia `DATABASE_URL` en `.env`.)*
 
 ---
 
-## 5. Preparar Prisma ORM y las tablas
+## 5. Preparar Prisma ORM, tablas y datos iniciales
 
 Genera/actualiza el contrato de datos (`src/prisma/contract.json` y `src/prisma/contract.d.ts`):
 
@@ -69,21 +63,19 @@ Genera/actualiza el contrato de datos (`src/prisma/contract.json` y `src/prisma/
 npm run contract:emit
 ```
 
-Inicializa las tablas en la base de datos:
+Inicializa las tablas en la base de datos, verifica el esquema y carga el catálogo inicial (categorías, marcas, productos, ofertas flash, slides y reseñas):
 
 ```bash
-npx prisma db init
-```
-
-*(Opcional)* Verifica el estado de las migraciones:
-
-```bash
-npx prisma migration status
+npm run db:init
+npm run db:verify
+npm run db:seed
 ```
 
 ---
 
 ## 6. Iniciar la página en modo desarrollo
+
+En otra terminal (dejando `npm run db:start` corriendo):
 
 ```bash
 npm run dev
@@ -97,10 +89,13 @@ Los cambios en el código se recargan automáticamente.
 
 ## Arranque rápido (uso diario)
 
-Si ya instalaste dependencias, configuraste `.env` e inicializaste la base de datos anteriormente, solo necesitas:
+Si ya instalaste dependencias, configuraste `.env` e inicializaste/poblaste la base de datos anteriormente, solo necesitas:
 
 ```bash
-docker compose up -d
+# Terminal 1
+npm run db:start
+
+# Terminal 2
 npm run dev
 ```
 
@@ -116,5 +111,7 @@ npm run dev
 | `npm run start` | Inicia la aplicación ya compilada (requiere `npm run build` antes) |
 | `npm run lint` | Ejecuta el linter (ESLint) |
 | `npm run contract:emit` | Regenera `contract.json` y `contract.d.ts` tras editar `src/prisma/contract.prisma` |
-| `npx prisma migration status` | Muestra el estado de las migraciones |
-| `docker compose down` | Detiene y elimina el contenedor de PostgreSQL |
+| `npm run db:start` | Inicia PostgreSQL local persistente sin Docker (`@prisma/dev`) |
+| `npm run db:init` | Crea las tablas del contrato en la base de datos y la firma |
+| `npm run db:seed` | Puebla categorías, marcas, productos, ofertas flash y reseñas |
+| `npm run db:verify` | Verifica que el esquema en PostgreSQL coincide con el contrato |

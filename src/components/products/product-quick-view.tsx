@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { CheckCircle2, Minus, Plus, ShoppingCart, Star } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  Minus,
+  Plus,
+  ShoppingCart,
+  Star,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,7 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
-import type { Product } from "@/data/mock-products";
+import type { Product } from "@/types/storefront";
 import { useCart } from "@/context/cart-context";
 
 interface ProductQuickViewProps {
@@ -155,6 +163,7 @@ export function ProductQuickView({
 
               <Button
                 type="button"
+                disabled={product.stock <= 0}
                 onClick={handleAdd}
                 className="h-10 flex-1 rounded-full bg-[#08332e] text-sm font-semibold text-white hover:bg-[#0d4a43] gap-2 cursor-pointer"
               >
@@ -162,6 +171,15 @@ export function ProductQuickView({
                 Agregar al Carrito
               </Button>
             </div>
+
+            <Link
+              href={`/productos/${product.slug}`}
+              onClick={() => onOpenChange(false)}
+              className="mt-3 inline-flex items-center justify-center gap-1 text-xs font-semibold text-[#08332e] hover:text-[#14b8a6] transition-colors"
+            >
+              <span>Ver página completa y reseñas</span>
+              <ArrowUpRight className="size-3.5" />
+            </Link>
           </div>
         </div>
       </DialogContent>

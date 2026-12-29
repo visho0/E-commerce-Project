@@ -3,29 +3,37 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { HERO_SLIDES, type CategorySlug } from "@/data/mock-products";
+import type { CategorySlug, HeroSlide } from "@/types/storefront";
 import { useCart } from "@/context/cart-context";
 
-export function HeroCarousel() {
+interface HeroCarouselProps {
+  slides: HeroSlide[];
+}
+
+export function HeroCarousel({ slides }: HeroCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const { setSelectedCategory } = useCart();
 
-  const totalSlides = HERO_SLIDES.length;
+  const totalSlides = slides.length;
 
   const goNext = useCallback(() => {
+    if (totalSlides === 0) return;
     setActiveIndex((prev) => (prev + 1) % totalSlides);
   }, [totalSlides]);
 
   const goPrev = useCallback(() => {
+    if (totalSlides === 0) return;
     setActiveIndex((prev) => (prev - 1 + totalSlides) % totalSlides);
   }, [totalSlides]);
 
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || totalSlides <= 1) return;
     const timer = setInterval(goNext, 5500);
     return () => clearInterval(timer);
-  }, [goNext, isPaused]);
+  }, [goNext, isPaused, totalSlides]);
+
+  if (totalSlides === 0) return null;
 
   const handleCtaClick = (category: CategorySlug) => {
     setSelectedCategory(category);
@@ -47,7 +55,7 @@ export function HeroCarousel() {
           className="flex transition-transform duration-500 ease-out"
           style={{ transform: `translateX(-${activeIndex * 100}%)` }}
         >
-          {HERO_SLIDES.map((slide, idx) => (
+          {slides.map((slide, idx) => (
             <div
               key={slide.id}
               className="relative h-[225px] w-full shrink-0 sm:h-[250px] lg:h-[268px] flex items-center"
@@ -140,7 +148,7 @@ export function HeroCarousel() {
 
         {/* Bottom Carousel Indicators */}
         <div className="absolute bottom-3 right-4 z-20 flex items-center gap-1.5 sm:left-1/2 sm:right-auto sm:-translate-x-1/2">
-          {HERO_SLIDES.map((slide, idx) => (
+          {slides.map((slide, idx) => (
             <button
               key={slide.id}
               type="button"

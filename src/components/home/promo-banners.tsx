@@ -9,7 +9,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { useCart } from "@/context/cart-context";
-import type { CategorySlug } from "@/data/mock-products";
+import type { CategorySlug } from "@/types/storefront";
 
 export function PromoBanners() {
   const { setSelectedCategory } = useCart();

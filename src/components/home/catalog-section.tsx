@@ -1,46 +1,49 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { SlidersHorizontal, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, SlidersHorizontal, X } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  PRODUCTS,
-  type CategorySlug,
-  type Product,
-} from "@/data/mock-products";
+import type {
+  CategorySlug,
+  CategoryStripItem,
+  Product,
+  ProductSortOption,
+} from "@/types/storefront";
 import { useCart } from "@/context/cart-context";
 import { ProductCard } from "@/components/products/product-card";
 
 interface CatalogSectionProps {
+  products: Product[];
+  categories: CategoryStripItem[];
   onQuickView: (product: Product) => void;
 }
 
-const CATEGORY_TABS: { slug: CategorySlug; label: string }[] = [
-  { slug: "all", label: "Todos" },
-  { slug: "pc-gamer", label: "PC Gamer" },
-  { slug: "monitores", label: "Monitores" },
-  { slug: "teclados", label: "Teclados" },
-  { slug: "mouse", label: "Mouse" },
-  { slug: "componentes", label: "Componentes" },
-  { slug: "laptops", label: "Laptops" },
-  { slug: "audifonos", label: "Audífonos" },
-];
-
-type SortOption = "featured" | "price-asc" | "price-desc" | "discount";
-
-export function CatalogSection({ onQuickView }: CatalogSectionProps) {
+export function CatalogSection({
+  products,
+  categories,
+  onQuickView,
+}: CatalogSectionProps) {
   const {
     selectedCategory,
     setSelectedCategory,
     searchQuery,
     setSearchQuery,
   } = useCart();
-  const [sortBy, setSortBy] = useState<SortOption>("featured");
+  const [sortBy, setSortBy] = useState<ProductSortOption>("featured");
+
+  const categoryTabs = useMemo(
+    () => [
+      { slug: "all" as CategorySlug, label: "Todos" },
+      ...categories.map((c) => ({ slug: c.slug as CategorySlug, label: c.label })),
+    ],
+    [categories]
+  );
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
-    const matches = PRODUCTS.filter((product) => {
+    const matches = products.filter((product) => {
       const catMatch =
         selectedCategory === "all" || product.category === selectedCategory;
       if (!catMatch) return false;
@@ -50,7 +53,12 @@ export function CatalogSection({ onQuickView }: CatalogSectionProps) {
         product.name.toLowerCase().includes(q) ||
         product.brand.toLowerCase().includes(q) ||
         product.categoryLabel.toLowerCase().includes(q) ||
-        product.shortDesc.toLowerCase().includes(q)
+        product.shortDesc.toLowerCase().includes(q) ||
+        product.specs.some(
+          (s) =>
+            s.label.toLowerCase().includes(q) ||
+            s.value.toLowerCase().includes(q)
+        )
       );
     });
 
@@ -65,7 +73,7 @@ export function CatalogSection({ onQuickView }: CatalogSectionProps) {
       );
     }
     return sorted;
-  }, [selectedCategory, searchQuery, sortBy]);
+  }, [products, selectedCategory, searchQuery, sortBy]);
 
   return (
     <section
@@ -82,8 +90,8 @@ export function CatalogSection({ onQuickView }: CatalogSectionProps) {
           </h2>
         </div>
 
-        {/* Sort Control */}
-        <div className="flex items-center gap-3">
+        {/* Sort Control + Full Catalog Link */}
+        <div className="flex flex-wrap items-center gap-3">
           {searchQuery && (
             <button
               type="button"
@@ -100,7 +108,7 @@ export function CatalogSection({ onQuickView }: CatalogSectionProps) {
             <select
               aria-label="Ordenar productos"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
+              onChange={(e) => setSortBy(e.target.value as ProductSortOption)}
               className="bg-transparent font-semibold text-slate-900 outline-none cursor-pointer"
             >
               <option value="featured">Destacados</option>
@@ -109,6 +117,14 @@ export function CatalogSection({ onQuickView }: CatalogSectionProps) {
               <option value="discount">Mayor descuento</option>
             </select>
           </div>
+
+          <Link
+            href="/productos"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#08332e] hover:text-[#14b8a6] transition-colors"
+          >
+            <span>Filtros avanzados</span>
+            <ArrowRight className="size-3.5" />
+          </Link>
         </div>
       </div>
 
@@ -119,7 +135,7 @@ export function CatalogSection({ onQuickView }: CatalogSectionProps) {
           onValueChange={(val) => setSelectedCategory(val as CategorySlug)}
         >
           <TabsList className="h-auto gap-1.5 rounded-full bg-[#f4f5f6] p-1">
-            {CATEGORY_TABS.map((tab) => (
+            {categoryTabs.map((tab) => (
               <TabsTrigger
                 key={tab.slug}
                 value={tab.slug}

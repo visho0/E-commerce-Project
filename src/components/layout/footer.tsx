@@ -1,17 +1,46 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Loader2 } from "lucide-react";
 
 export function Footer() {
   const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [feedback, setFeedback] = useState("");
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
-    setSubscribed(true);
-    setEmail("");
+    const trimmed = email.trim();
+    if (!trimmed) return;
+
+    setStatus("loading");
+    setFeedback("");
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmed }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        message?: string;
+        error?: string;
+      };
+
+      if (!res.ok) {
+        setStatus("error");
+        setFeedback(data.error ?? "No se pudo registrar tu correo.");
+        return;
+      }
+
+      setStatus("success");
+      setFeedback(data.message ?? "Suscripción confirmada.");
+      setEmail("");
+    } catch {
+      setStatus("error");
+      setFeedback("Error de red al suscribirte.");
+    }
   };
 
   return (
@@ -46,24 +75,24 @@ export function Footer() {
             </h4>
             <ul className="mt-3 space-y-2 text-xs text-teal-100/80">
               <li>
-                <a href="#catalog" className="hover:text-white transition-colors">
+                <Link href="/categorias/pc-gamer" className="hover:text-white transition-colors">
                   PCs Gamer Armadas
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#catalog" className="hover:text-white transition-colors">
+                <Link href="/categorias/monitores" className="hover:text-white transition-colors">
                   Monitores OLED & IPS
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#catalog" className="hover:text-white transition-colors">
+                <Link href="/categorias/teclados" className="hover:text-white transition-colors">
                   Teclados Mecánicos
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#catalog" className="hover:text-white transition-colors">
-                  Mouse & Audífonos
-                </a>
+                <Link href="/productos" className="hover:text-white transition-colors">
+                  Catálogo Completo
+                </Link>
               </li>
             </ul>
           </div>
@@ -75,24 +104,24 @@ export function Footer() {
             </h4>
             <ul className="mt-3 space-y-2 text-xs text-teal-100/80">
               <li>
-                <a href="#beneficios" className="hover:text-white transition-colors">
+                <Link href="/#beneficios" className="hover:text-white transition-colors">
                   Garantía de Componentes
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#beneficios" className="hover:text-white transition-colors">
-                  Seguimiento de Pedidos
-                </a>
+                <Link href="/productos" className="hover:text-white transition-colors">
+                  Buscador por Especificaciones
+                </Link>
               </li>
               <li>
-                <a href="#beneficios" className="hover:text-white transition-colors">
+                <Link href="/#beneficios" className="hover:text-white transition-colors">
                   Compatibilidad & Armado
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#flash-sale" className="hover:text-white transition-colors">
+                <Link href="/productos?flash=true" className="hover:text-white transition-colors">
                   Ofertas Flash
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -112,27 +141,37 @@ export function Footer() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="tu@correo.com"
-                className="h-9 flex-1 rounded-full bg-white/10 px-4 text-xs text-white placeholder:text-teal-100/50 outline-none ring-1 ring-white/15 focus:ring-[#2dd4bf]"
+                disabled={status === "loading"}
+                className="h-9 flex-1 rounded-full bg-white/10 px-4 text-xs text-white placeholder:text-teal-100/50 outline-none ring-1 ring-white/15 focus:ring-[#2dd4bf] disabled:opacity-60"
               />
               <button
                 type="submit"
+                disabled={status === "loading"}
                 aria-label="Suscribirse"
-                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#14b8a6] text-white hover:bg-[#0d9488] transition-colors cursor-pointer"
+                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#14b8a6] text-white hover:bg-[#0d9488] transition-colors cursor-pointer disabled:opacity-60"
               >
-                <ArrowRight className="size-4" />
+                {status === "loading" ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <ArrowRight className="size-4" />
+                )}
               </button>
             </form>
-            {subscribed && (
-              <p className="mt-2 text-[11px] font-medium text-[#2dd4bf]">
-                Suscripción registrada en modo demo UI.
+            {feedback && (
+              <p
+                className={`mt-2 text-[11px] font-medium ${
+                  status === "error" ? "text-rose-300" : "text-[#2dd4bf]"
+                }`}
+              >
+                {feedback}
               </p>
             )}
           </div>
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-[11px] text-teal-100/60 sm:flex-row">
-          <p>© 2026 TechVive Hardware. Fase 1 — Desarrollo UI (Next.js + shadcn/ui).</p>
-          <p>Próxima fase: PostgreSQL + Prisma ORM</p>
+          <p>© 2026 TechVive Hardware · Next.js App Router + Prisma 8 + PostgreSQL.</p>
+          <p>Fase 2 — Catálogo conectado a PostgreSQL</p>
         </div>
       </div>
     </footer>

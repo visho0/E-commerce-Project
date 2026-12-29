@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Cpu,
   Headphones,
   Keyboard,
   Laptop,
@@ -8,7 +9,7 @@ import {
   Mouse,
   PcCase,
 } from "lucide-react";
-import { CATEGORY_STRIP, type CategorySlug } from "@/data/mock-products";
+import type { CategorySlug, CategoryStripItem } from "@/types/storefront";
 import { useCart } from "@/context/cart-context";
 
 const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -18,9 +19,14 @@ const CATEGORY_ICONS: Record<string, React.ComponentType<{ className?: string }>
   teclados: Keyboard,
   laptops: Laptop,
   audifonos: Headphones,
+  componentes: Cpu,
 };
 
-export function CategoryStrip() {
+interface CategoryStripProps {
+  categories: CategoryStripItem[];
+}
+
+export function CategoryStrip({ categories }: CategoryStripProps) {
   const { selectedCategory, setSelectedCategory } = useCart();
 
   const handleSelect = (slug: CategorySlug) => {
@@ -31,10 +37,13 @@ export function CategoryStrip() {
     }
   };
 
+  // Show the 6 primary strip categories to preserve the 6-column horizontal strip layout
+  const stripItems = categories.slice(0, 6);
+
   return (
     <section className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6 sm:pt-7">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        {CATEGORY_STRIP.map((item) => {
+        {stripItems.map((item) => {
           const Icon = CATEGORY_ICONS[item.slug] ?? Monitor;
           const isActive = selectedCategory === item.slug;
 

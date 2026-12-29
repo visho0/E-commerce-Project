@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronDown,
   Menu,
@@ -16,9 +18,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { useCart } from "@/context/cart-context";
-import type { CategorySlug } from "@/data/mock-products";
+import type { CategorySlug } from "@/types/storefront";
 
 interface NavDropdownGroup {
   label: string;
@@ -73,19 +80,32 @@ export function Navbar() {
     setSelectedCategory,
   } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
+  const isHome = pathname === "/";
 
   const handleSelectCategory = (category: CategorySlug) => {
     setSelectedCategory(category);
     setMobileMenuOpen(false);
-    const catalog = document.getElementById("catalog");
-    if (catalog) {
-      catalog.scrollIntoView({ behavior: "smooth" });
+
+    if (isHome) {
+      const catalog = document.getElementById("catalog");
+      if (catalog) {
+        catalog.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+    }
+
+    if (category === "all") {
+      router.push("/productos");
+    } else {
+      router.push(`/categorias/${category}`);
     }
   };
 
   const handleSearchChange = (value: string) => {
     setSearchQuery(value);
-    if (value.trim().length > 0) {
+    if (isHome && value.trim().length > 0) {
       const catalog = document.getElementById("catalog");
       if (catalog) {
         const rect = catalog.getBoundingClientRect();
@@ -94,6 +114,16 @@ export function Navbar() {
         }
       }
     }
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchQuery.trim();
+    if (!trimmed) {
+      router.push("/productos");
+      return;
+    }
+    router.push(`/productos?q=${encodeURIComponent(trimmed)}`);
   };
 
   return (
@@ -110,13 +140,11 @@ export function Navbar() {
             <Menu className="size-5" />
           </button>
 
-          <a
-            href="#"
-            onClick={(e) => {
-              e.preventDefault();
+          <Link
+            href="/"
+            onClick={() => {
               setSelectedCategory("all");
               setSearchQuery("");
-              window.scrollTo({ top: 0, behavior: "smooth" });
             }}
             className="flex items-center gap-2.5 shrink-0 group"
           >
@@ -132,7 +160,7 @@ export function Navbar() {
             <span className="text-xl font-extrabold tracking-tight text-slate-900">
               TechVive
             </span>
-          </a>
+          </Link>
         </div>
 
         {/* Center: Desktop Category Navigation */}
@@ -163,23 +191,29 @@ export function Navbar() {
               </DropdownMenuContent>
             </DropdownMenu>
           ))}
-          <button
-            type="button"
-            onClick={() => handleSelectCategory("laptops")}
-            className="rounded-full px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-[#f5f6f7] hover:text-[#08332e] transition-colors cursor-pointer"
+          <Link
+            href="/productos"
+            className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+              pathname === "/productos"
+                ? "bg-[#e6f7f5] font-semibold text-[#08332e]"
+                : "text-slate-700 hover:bg-[#f5f6f7] hover:text-[#08332e]"
+            }`}
           >
-            Laptops
-          </button>
+            Catálogo
+          </Link>
         </nav>
 
         {/* Right: Pill Search + Account + Cart */}
         <div className="flex items-center gap-2.5 sm:gap-3">
-          <div className="relative hidden md:flex items-center">
+          <form
+            onSubmit={handleSearchSubmit}
+            className="relative hidden md:flex items-center"
+          >
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
-              placeholder="Buscar productos..."
+              placeholder="Buscar productos o specs..."
               aria-label="Buscar productos"
               className="h-10 w-52 lg:w-64 rounded-full bg-[#f4f5f6] pl-4 pr-10 text-sm text-slate-900 placeholder:text-slate-400 outline-none ring-1 ring-transparent focus:bg-white focus:ring-[#14b8a6] transition-all"
             />
@@ -193,9 +227,15 @@ export function Navbar() {
                 <X className="size-4" />
               </button>
             ) : (
-              <Search className="pointer-events-none absolute right-3.5 size-4 text-slate-500" />
+              <button
+                type="submit"
+                aria-label="Buscar"
+                className="absolute right-3.5 text-slate-500 hover:text-slate-800 cursor-pointer"
+              >
+                <Search className="size-4" />
+              </button>
             )}
-          </div>
+          </form>
 
           <button
             type="button"
@@ -225,7 +265,7 @@ export function Navbar() {
 
       {/* Mobile Search Bar */}
       <div className="border-t border-gray-100 px-4 py-2.5 md:hidden">
-        <div className="relative flex items-center">
+        <form onSubmit={handleSearchSubmit} className="relative flex items-center">
           <input
             type="text"
             value={searchQuery}
@@ -242,9 +282,15 @@ export function Navbar() {
               <X className="size-4" />
             </button>
           ) : (
-            <Search className="pointer-events-none absolute right-3 size-4 text-slate-500" />
+            <button
+              type="submit"
+              aria-label="Buscar"
+              className="absolute right-3 text-slate-500"
+            >
+              <Search className="size-4" />
+            </button>
           )}
-        </div>
+        </form>
       </div>
 
       {/* Mobile Drawer Navigation */}

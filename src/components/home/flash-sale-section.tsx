@@ -1,38 +1,54 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { ArrowRight, Flame } from "lucide-react";
-import { PRODUCTS, type Product } from "@/data/mock-products";
+import type { Product } from "@/types/storefront";
 import { ProductCard } from "@/components/products/product-card";
 
 interface FlashSaleSectionProps {
+  products: Product[];
+  endsAt: string | null;
+  initialSecondsLeft: number;
   onQuickView: (product: Product) => void;
 }
 
-const INITIAL_SECONDS = 1 * 3600 + 24 * 60 + 48; // 01h : 24m : 48s matching reference
-
-export function FlashSaleSection({ onQuickView }: FlashSaleSectionProps) {
-  const [secondsLeft, setSecondsLeft] = useState(INITIAL_SECONDS);
+export function FlashSaleSection({
+  products,
+  endsAt,
+  initialSecondsLeft,
+  onQuickView,
+}: FlashSaleSectionProps) {
+  const [secondsLeft, setSecondsLeft] = useState(initialSecondsLeft);
 
   useEffect(() => {
+    const computeRemaining = () => {
+      if (!endsAt) return 0;
+      return Math.max(
+        0,
+        Math.floor((new Date(endsAt).getTime() - Date.now()) / 1000)
+      );
+    };
+
     const interval = setInterval(() => {
-      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : INITIAL_SECONDS));
+      setSecondsLeft(computeRemaining());
     }, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [endsAt]);
+
+  const flashProducts = products.filter((p) => p.isFlashSale);
+  if (flashProducts.length === 0) return null;
 
   const hours = String(Math.floor(secondsLeft / 3600)).padStart(2, "0");
   const minutes = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, "0");
   const seconds = String(secondsLeft % 60).padStart(2, "0");
-
-  const flashProducts = PRODUCTS.filter((p) => p.isFlashSale);
 
   return (
     <section
       id="flash-sale"
       className="mx-auto w-full max-w-7xl px-4 pt-12 sm:px-6 sm:pt-14"
     >
-      {/* Header Row matching reference: Flash Sale 🔥 + End in [01 h] : [24 m] : [48 s] */}
+      {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-4 sm:gap-6">
           <h2 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
@@ -58,13 +74,13 @@ export function FlashSaleSection({ onQuickView }: FlashSaleSectionProps) {
           </div>
         </div>
 
-        <a
-          href="#catalog"
+        <Link
+          href="/productos?flash=true"
           className="inline-flex items-center gap-1 text-sm font-semibold text-[#08332e] hover:text-[#14b8a6] transition-colors"
         >
           <span>Ver todo</span>
           <ArrowRight className="size-4" />
-        </a>
+        </Link>
       </div>
 
       {/* Flash Sale Grid */}
